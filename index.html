@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dhikr Counter</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background-color: black;
+      color: aliceblue;
+      font-family: sans-serif;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    button {
+      width: 100px;
+      height: 50px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background-color: #1e90ff;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    button:hover {
+      transform: scale(1.1);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    @media (max-width: 600px) {
+      button {
+        width: 80%;
+        height: 60px;
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1 id="title">Do Dhikr</h1>
+  <button id="count">0</button>
+
+  <script>
+    let counter = 0;
+    const button = document.getElementById("count");
+    let pressTimer = null;
+    let clickTimestamps = [];
+
+    function startLongPressTimer() {
+      pressTimer = setTimeout(() => {
+        counter = 0;
+        button.textContent = counter;
+        clickTimestamps = [];
+
+        if (navigator.vibrate) {
+          navigator.vibrate([200, 100, 200]);
+        }
+
+        console.log("Counter reset by long press.");
+      }, 1500);
+    }
+
+    function cancelLongPressTimer() {
+      clearTimeout(pressTimer);
+    }
+
+    // Click Handler (limits fast clicks)
+    button.addEventListener("click", () => {
+      const now = Date.now();
+      clickTimestamps = clickTimestamps.filter(ts => now - ts < 1000);
+      clickTimestamps.push(now);
+
+      if (clickTimestamps.length > 2) {
+        document.getElementById("title").textContent = "Remember, God doesn't need you — you need Him. Go slowly.";
+        setTimeout(() => {
+          document.getElementById("title").textContent = "Do Dhikr";
+        }, 3000);
+
+        return;
+      }
+
+      if (navigator.vibrate) {
+        navigator.vibrate(100);
+        
+      }
+
+      counter++;
+      button.textContent = counter;
+    });
+
+    // Long press events (desktop)
+    button.addEventListener("mousedown", startLongPressTimer);
+    button.addEventListener("mouseup", cancelLongPressTimer);
+    button.addEventListener("mouseleave", cancelLongPressTimer);
+
+    // Long press events (mobile)
+    button.addEventListener("touchstart", startLongPressTimer);
+    button.addEventListener("touchend", cancelLongPressTimer);
+    button.addEventListener("touchcancel", cancelLongPressTimer);
+  </script>
+</body>
+
+</html>
