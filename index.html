@@ -3,8 +3,9 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Dhikr Counter</title>
+
   <style>
     body {
       display: flex;
@@ -36,10 +37,6 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     }
 
-    button:hover {
-      transform: scale(1.1);
-    }
-
     button:active {
       transform: scale(0.95);
     }
@@ -57,14 +54,17 @@
 <body>
   <h1 id="title">Do Dhikr</h1>
   <button id="count">0</button>
-<h4>long press to reset<h4>
+  <h4>Long press to reset</h4>
 
   <script>
     let counter = 0;
     const button = document.getElementById("count");
+    const title = document.getElementById("title");
+
     let pressTimer = null;
     let clickTimestamps = [];
 
+    // 🔹 LONG PRESS START
     function startLongPressTimer() {
       pressTimer = setTimeout(() => {
         counter = 0;
@@ -79,48 +79,43 @@
       }, 1500);
     }
 
-button.addEventListener("click", () => {
-  if (navigator.vibrate) {
-    navigator.vibrate(100);
-  }
-
+    // 🔹 LONG PRESS CANCEL
     function cancelLongPressTimer() {
       clearTimeout(pressTimer);
     }
 
-    // Click Handler (limits fast clicks)
+    // 🔹 CLICK HANDLER
     button.addEventListener("click", () => {
+
+      // ✅ Always vibrate first (more reliable)
+      if (navigator.vibrate) {
+        navigator.vibrate([50, 50, 50]);
+      }
+
       const now = Date.now();
       clickTimestamps = clickTimestamps.filter(ts => now - ts < 1000);
       clickTimestamps.push(now);
 
       if (clickTimestamps.length > 2) {
-        document.getElementById("title").textContent = "Remember, God doesn't need you — you need Him. Go slowly.";
+        title.textContent = "Remember, God doesn't need you — you need Him. Go slowly.";
+
         setTimeout(() => {
-          document.getElementById("title").textContent = "Do Dhikr";
+          title.textContent = "Do Dhikr";
         }, 3000);
 
         return;
-      }
-
-      if (navigator.vibrate) {
-        navigator.vibrate(100);
-        
       }
 
       counter++;
       button.textContent = counter;
     });
 
-    // Long press events (desktop)
-    button.addEventListener("mousedown", startLongPressTimer);
-    button.addEventListener("mouseup", cancelLongPressTimer);
-    button.addEventListener("mouseleave", cancelLongPressTimer);
+    // 🔹 LONG PRESS EVENTS (desktop + mobile unified)
+    button.addEventListener("pointerdown", startLongPressTimer);
+    button.addEventListener("pointerup", cancelLongPressTimer);
+    button.addEventListener("pointerleave", cancelLongPressTimer);
+    button.addEventListener("pointercancel", cancelLongPressTimer);
 
-    // Long press events (mobile)
-    button.addEventListener("touchstart", startLongPressTimer);
-    button.addEventListener("touchend", cancelLongPressTimer);
-    button.addEventListener("touchcancel", cancelLongPressTimer);
   </script>
 </body>
 
