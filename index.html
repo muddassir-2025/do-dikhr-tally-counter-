@@ -89,7 +89,7 @@
 
       // ✅ Always vibrate first (more reliable)
       if (navigator.vibrate) {
-        navigator.vibrate(100);
+        navigator.vibrate([15,20,30]);
       }
 
       const now = Date.now();
