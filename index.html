@@ -57,6 +57,7 @@
 <body>
   <h1 id="title">Do Dhikr</h1>
   <button id="count">0</button>
+<h4>long press to reset<h4>
 
   <script>
     let counter = 0;
@@ -77,6 +78,11 @@
         console.log("Counter reset by long press.");
       }, 1500);
     }
+
+button.addEventListener("click", () => {
+  if (navigator.vibrate) {
+    navigator.vibrate(100);
+  }
 
     function cancelLongPressTimer() {
       clearTimeout(pressTimer);
